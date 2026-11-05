@@ -8,20 +8,20 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 CONFIG += c++17
 
 #FOR RELEASE - COMMENT
-CONFIG += debug
+CONFIG += release
 #
 
 #FOR RELEASE
-#INCLUDEPATH += C:\opencv_gst_release\build\install\include
-#DEPENDPATH += C:\opencv_gst_release\build\install\include
-#LIBS += C:\opencv_gst_release\build\install\x64\vc17\lib\opencv_world4100.lib
+INCLUDEPATH += C:\opencv_gst_release\build\install\include
+DEPENDPATH += C:\opencv_gst_release\build\install\include
+LIBS += C:\opencv_gst_release\build\install\x64\vc17\lib\opencv_world4100.lib
 #FOR RELEASE END
 
 
 # FOR DEBUG
-INCLUDEPATH += C:\opencv_gst_debug\install\include
-DEPENDPATH += C:\opencv_gst_debug\install\include
-LIBS += C:\opencv_gst_debug\install\x64\vc17\lib\opencv_world4100d.lib
+#INCLUDEPATH += C:\opencv_gst_debug\install\include
+#DEPENDPATH += C:\opencv_gst_debug\install\include
+#LIBS += C:\opencv_gst_debug\install\x64\vc17\lib\opencv_world4100d.lib
 # FOR DEBUG END
 
 

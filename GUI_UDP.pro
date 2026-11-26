@@ -57,6 +57,7 @@ SOURCES += \
     mainwindow.cpp \
     pixeltoangleconverter.cpp \
     platformmotioncontroller.cpp \
+    platformparametersdialog.cpp \
     scalehorizontal.cpp \
     scalevertical.cpp \
     scalingfactor.cpp \
@@ -83,6 +84,7 @@ HEADERS += \
     mainwindow.h \
     pixeltoangleconverter.h \
     platformmotioncontroller.h \
+    platformparametersdialog.h \
     scalehorizontal.h \
     scalevertical.h \
     scalingfactor.h \
@@ -94,7 +96,8 @@ HEADERS += \
 
 FORMS += \
     biascalibration.ui \
-    mainwindow.ui
+    mainwindow.ui \
+    platformparametersdialog.ui
 
 RC_FILE = file.rc
 # Default rules for deployment

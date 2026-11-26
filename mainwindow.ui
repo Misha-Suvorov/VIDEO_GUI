@@ -2733,6 +2733,7 @@ QPushButton:checked:hover {
      <string>Settings</string>
     </property>
     <addaction name="actionCrosshair"/>
+    <addaction name="actionPlatform_Parameters"/>
    </widget>
    <addaction name="menuLPS_Control"/>
    <addaction name="menuSettings"/>
@@ -2771,6 +2772,11 @@ QPushButton:checked:hover {
   <action name="actionCrosshair">
    <property name="text">
     <string>Crosshair</string>
+   </property>
+  </action>
+  <action name="actionPlatform_Parameters">
+   <property name="text">
+    <string>Platform Parameters</string>
    </property>
   </action>
  </widget>

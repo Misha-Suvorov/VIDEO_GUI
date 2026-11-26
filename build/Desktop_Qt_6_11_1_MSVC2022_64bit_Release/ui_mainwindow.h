@@ -43,6 +43,7 @@ public:
     QAction *actionZero_reset_H;
     QAction *actionZero_reset_V;
     QAction *actionCrosshair;
+    QAction *actionPlatform_Parameters;
     QWidget *centralwidget;
     QHBoxLayout *horizontalLayout;
     QGridLayout *gridLayout_2;
@@ -205,6 +206,8 @@ public:
         actionZero_reset_V->setObjectName("actionZero_reset_V");
         actionCrosshair = new QAction(MainWindow);
         actionCrosshair->setObjectName("actionCrosshair");
+        actionPlatform_Parameters = new QAction(MainWindow);
+        actionPlatform_Parameters->setObjectName("actionPlatform_Parameters");
         centralwidget = new QWidget(MainWindow);
         centralwidget->setObjectName("centralwidget");
         sizePolicy.setHeightForWidth(centralwidget->sizePolicy().hasHeightForWidth());
@@ -1552,6 +1555,7 @@ public:
         menuLPS_Control->addAction(actionZero_reset_H);
         menuLPS_Control->addAction(actionZero_reset_V);
         menuSettings->addAction(actionCrosshair);
+        menuSettings->addAction(actionPlatform_Parameters);
 
         retranslateUi(MainWindow);
 
@@ -1568,6 +1572,7 @@ public:
         actionZero_reset_H->setText(QCoreApplication::translate("MainWindow", "Zero reset (H)", nullptr));
         actionZero_reset_V->setText(QCoreApplication::translate("MainWindow", "Zero reset (V)", nullptr));
         actionCrosshair->setText(QCoreApplication::translate("MainWindow", "Crosshair", nullptr));
+        actionPlatform_Parameters->setText(QCoreApplication::translate("MainWindow", "Platform Parameters", nullptr));
         videoLabel->setText(QString());
         label_14->setText(QCoreApplication::translate("MainWindow", "20", nullptr));
         vert_out->setText(QCoreApplication::translate("MainWindow", "0", nullptr));

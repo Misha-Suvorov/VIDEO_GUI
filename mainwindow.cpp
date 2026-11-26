@@ -15,6 +15,13 @@
 #include "biascalibration.h"
 #include "platformmotioncontroller.h"
 #include <opencv2/opencv.hpp>
+#include <QMessageBox>
+#include <QDialog>
+#include <QVBoxLayout>
+#include <QFormLayout>
+#include <QDoubleSpinBox>
+#include <QDialogButtonBox>
+#include <QPushButton>
 
 VideoThread::VideoThread(QObject *parent)
     : QThread(parent)
@@ -119,29 +126,29 @@ void VideoThread::run()
             videoConfig = loadVideoConfig();
         }
 
-        //Малювання перехрестя
-        cv::Scalar crossColor(0, 255, 255);
-        int thickness = 1;
-        int length = 25;
-        cv::Point center; // = videoConfig.opticalCenter;
-        //center.x = frame.cols/2-15;
-        //center.y = frame.rows/2;
-        center.x = frame.cols/2+1;
-        center.y = frame.rows/2;
+        //======================    Малювання перехрестя
+        // cv::Scalar crossColor(0, 255, 255);
+        // int thickness = 1;
+        // int length = 25;
+        // cv::Point center; // = videoConfig.opticalCenter;
+        // //center.x = frame.cols/2-15;
+        // //center.y = frame.rows/2;
+        // center.x = frame.cols/2+1;
+        // center.y = frame.rows/2;
 
-        // Horizontal line
-        cv::line(frame,
-                 cv::Point(center.x - length, center.y),
-                 cv::Point(center.x + length, center.y),
-                 crossColor,
-                 thickness);
+        // // Horizontal line
+        // cv::line(frame,
+        //          cv::Point(center.x - length, center.y),
+        //          cv::Point(center.x + length, center.y),
+        //          crossColor,
+        //          thickness);
 
-        // Vertical line
-        cv::line(frame,
-                 cv::Point(center.x, center.y - length),
-                 cv::Point(center.x, center.y + length),
-                 crossColor,
-                 thickness);
+        // // Vertical line
+        // cv::line(frame,
+        //          cv::Point(center.x, center.y - length),
+        //          cv::Point(center.x, center.y + length),
+        //          crossColor,
+        //          thickness);
 
 /*
         //Центр Лазера
@@ -418,9 +425,6 @@ cv::Rect VideoThread::initROIAutoDetect(cv::Mat frame){
 
 cv::Rect VideoThread::getVideo2RectInVideo1(const VideoConfig& cfg) {
 
-
-
-
     // пікселі на градус
     float pxPerDegX = cfg.roi.width  / cfg.fovVideo1.width;
     float pxPerDegY = cfg.roi.height / cfg.fovVideo1.height;
@@ -435,7 +439,48 @@ cv::Rect VideoThread::getVideo2RectInVideo1(const VideoConfig& cfg) {
 
     return cv::Rect(x, y, video2WidthPx, video2HeightPx);
 }
+//======================================================
+//======================================================
+//======================================================
 
+//======================= Малювання центрального перехрестя
+
+static void drawScreenCrosshair(
+    QPixmap &pixmap,
+    double normX,
+    double normY)
+{
+    if (pixmap.isNull())
+        return;
+
+    QPainter painter(&pixmap);
+    painter.setPen(QPen(Qt::yellow, 1));
+
+    const int x = qBound(
+        0,
+        qRound(normX * (pixmap.width() - 1)),
+        pixmap.width() - 1
+        );
+
+    const int y = qBound(
+        0,
+        qRound(normY * (pixmap.height() - 1)),
+        pixmap.height() - 1
+        );
+
+    const int length = 25;
+
+    painter.drawLine(x - length, y,
+                     x + length, y);
+
+    painter.drawLine(x, y - length,
+                     x, y + length);
+}
+//======================================================
+//======================================================
+//======================================================
+
+// =======================  Клас MainWindow
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -448,6 +493,139 @@ MainWindow::MainWindow(QWidget *parent)
     /*messageQueue(localMessageQueue),*/ localMessageQueue(1000)
 {
     ui->setupUi(this);
+
+
+    // Load screen crosshair position from config.ini
+    QString configPath =
+        QCoreApplication::applicationDirPath() + "/config.ini";
+
+    QSettings settings(configPath, QSettings::IniFormat);
+
+    m_crosshairX = qBound(
+        0.0,
+        settings.value("Crosshair/x", 0.5).toDouble(),
+        1.0
+        );
+
+    m_crosshairY = qBound(
+        0.0,
+        settings.value("Crosshair/y", 0.5).toDouble(),
+        1.0
+        );
+
+    qDebug() << "[CROSSHAIR] Loaded:"
+             << m_crosshairX << m_crosshairY;
+
+    // Crosshair settings menu
+    // Crosshair settings
+    connect(ui->actionCrosshair, &QAction::triggered,
+            this, [this]()
+            {
+                const double oldX = m_crosshairX;
+                const double oldY = m_crosshairY;
+
+                QDialog dialog(this);
+                dialog.setWindowTitle("Crosshair Settings");
+                dialog.setMinimumWidth(300);
+
+                QVBoxLayout *layout = new QVBoxLayout(&dialog);
+                QFormLayout *form = new QFormLayout();
+
+                // Horizontal coordinate
+                QDoubleSpinBox *spinX = new QDoubleSpinBox(&dialog);
+                spinX->setRange(0.0, 1.0);
+                spinX->setDecimals(4);
+                spinX->setSingleStep(0.001);
+                spinX->setValue(m_crosshairX);
+
+                // Vertical coordinate
+                QDoubleSpinBox *spinY = new QDoubleSpinBox(&dialog);
+                spinY->setRange(0.0, 1.0);
+                spinY->setDecimals(4);
+                spinY->setSingleStep(0.001);
+                spinY->setValue(m_crosshairY);
+
+                form->addRow("Horizontal X:", spinX);
+                form->addRow("Vertical Y:", spinY);
+
+                layout->addLayout(form);
+
+                // Center button
+                QPushButton *centerButton =
+                    new QPushButton("Center", &dialog);
+
+                layout->addWidget(centerButton);
+
+                // Save and Cancel buttons
+                QDialogButtonBox *buttons = new QDialogButtonBox(
+                    QDialogButtonBox::Save |
+                        QDialogButtonBox::Cancel,
+                    &dialog
+                    );
+
+                layout->addWidget(buttons);
+
+                // Update crosshair position
+                connect(spinX,
+                        QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                        this, [this](double value) {
+                            m_crosshairX = value;
+                        });
+
+                connect(spinY,
+                        QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                        this, [this](double value) {
+                            m_crosshairY = value;
+                        });
+
+                // Reset to center
+                connect(centerButton, &QPushButton::clicked,
+                        &dialog, [spinX, spinY]() {
+                            spinX->setValue(0.5);
+                            spinY->setValue(0.5);
+                        });
+
+                connect(buttons, &QDialogButtonBox::accepted,
+                        &dialog, &QDialog::accept);
+
+                connect(buttons, &QDialogButtonBox::rejected,
+                        &dialog, &QDialog::reject);
+
+                // Show dialog
+                if (dialog.exec() == QDialog::Accepted)
+                {
+                    QString path =
+                        QCoreApplication::applicationDirPath()
+                        + "/config.ini";
+
+                    QSettings settings(path, QSettings::IniFormat);
+
+                    settings.setValue("Crosshair/x", m_crosshairX);
+                    settings.setValue("Crosshair/y", m_crosshairY);
+                    settings.sync();
+
+                    if (settings.status() != QSettings::NoError)
+                    {
+                        QMessageBox::warning(
+                            this,
+                            "Crosshair Settings",
+                            "Failed to save crosshair position."
+                            );
+                    }
+                    else
+                    {
+                        qDebug() << "[CROSSHAIR] Saved:"
+                                 << m_crosshairX
+                                 << m_crosshairY;
+                    }
+                }
+                else
+                {
+                    // Restore previous position
+                    m_crosshairX = oldX;
+                    m_crosshairY = oldY;
+                }
+            });
 
     // Важливо для коректного перерахунку кліку у координати відео.
     // QLabel НЕ повинен сам розтягувати pixmap.
@@ -873,10 +1051,25 @@ void MainWindow::displayFrame1(const QImage &image)
             Qt::FastTransformation);
     }
 
-    ui->videoLabel->setPixmap(
-        pixmap.scaled(ui->videoLabel->size(),
-                      Qt::KeepAspectRatio,
-                      Qt::FastTransformation));
+    // ui->videoLabel->setPixmap(
+    //     pixmap.scaled(ui->videoLabel->size(),
+    //                   Qt::KeepAspectRatio,
+    //                   Qt::FastTransformation));\
+
+
+    pixmap = pixmap.scaled(
+        ui->videoLabel->size(),
+        Qt::KeepAspectRatio,
+        Qt::FastTransformation
+        );
+
+    drawScreenCrosshair(
+        pixmap,
+        m_crosshairX,
+        m_crosshairY
+        );
+
+    ui->videoLabel->setPixmap(pixmap);
 }
 
 void MainWindow::displayFrame2(const QImage &image)

@@ -2728,7 +2728,14 @@ QPushButton:checked:hover {
     <addaction name="actionZero_reset_H"/>
     <addaction name="actionZero_reset_V"/>
    </widget>
+   <widget class="QMenu" name="menuSettings">
+    <property name="title">
+     <string>Settings</string>
+    </property>
+    <addaction name="actionCrosshair"/>
+   </widget>
    <addaction name="menuLPS_Control"/>
+   <addaction name="menuSettings"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionSet_program_0">
@@ -2759,6 +2766,11 @@ QPushButton:checked:hover {
   <action name="actionZero_reset_V">
    <property name="text">
     <string>Zero reset (V)</string>
+   </property>
+  </action>
+  <action name="actionCrosshair">
+   <property name="text">
+    <string>Crosshair</string>
    </property>
   </action>
  </widget>

@@ -42,6 +42,7 @@ public:
     QAction *actionZero_set_V;
     QAction *actionZero_reset_H;
     QAction *actionZero_reset_V;
+    QAction *actionCrosshair;
     QWidget *centralwidget;
     QHBoxLayout *horizontalLayout;
     QGridLayout *gridLayout_2;
@@ -175,6 +176,7 @@ public:
     QPushButton *zero_b;
     QMenuBar *menubar;
     QMenu *menuLPS_Control;
+    QMenu *menuSettings;
     QStatusBar *statusbar;
 
     void setupUi(QMainWindow *MainWindow)
@@ -201,6 +203,8 @@ public:
         actionZero_reset_H->setObjectName("actionZero_reset_H");
         actionZero_reset_V = new QAction(MainWindow);
         actionZero_reset_V->setObjectName("actionZero_reset_V");
+        actionCrosshair = new QAction(MainWindow);
+        actionCrosshair->setObjectName("actionCrosshair");
         centralwidget = new QWidget(MainWindow);
         centralwidget->setObjectName("centralwidget");
         sizePolicy.setHeightForWidth(centralwidget->sizePolicy().hasHeightForWidth());
@@ -1532,18 +1536,22 @@ public:
         menubar->setGeometry(QRect(0, 0, 1950, 22));
         menuLPS_Control = new QMenu(menubar);
         menuLPS_Control->setObjectName("menuLPS_Control");
+        menuSettings = new QMenu(menubar);
+        menuSettings->setObjectName("menuSettings");
         MainWindow->setMenuBar(menubar);
         statusbar = new QStatusBar(MainWindow);
         statusbar->setObjectName("statusbar");
         MainWindow->setStatusBar(statusbar);
 
         menubar->addAction(menuLPS_Control->menuAction());
+        menubar->addAction(menuSettings->menuAction());
         menuLPS_Control->addAction(actionSet_program_0);
         menuLPS_Control->addAction(actionBias_calibration);
         menuLPS_Control->addAction(actionZero_set_H);
         menuLPS_Control->addAction(actionZero_set_V);
         menuLPS_Control->addAction(actionZero_reset_H);
         menuLPS_Control->addAction(actionZero_reset_V);
+        menuSettings->addAction(actionCrosshair);
 
         retranslateUi(MainWindow);
 
@@ -1559,6 +1567,7 @@ public:
         actionZero_set_V->setText(QCoreApplication::translate("MainWindow", "Zero set (V)", nullptr));
         actionZero_reset_H->setText(QCoreApplication::translate("MainWindow", "Zero reset (H)", nullptr));
         actionZero_reset_V->setText(QCoreApplication::translate("MainWindow", "Zero reset (V)", nullptr));
+        actionCrosshair->setText(QCoreApplication::translate("MainWindow", "Crosshair", nullptr));
         videoLabel->setText(QString());
         label_14->setText(QCoreApplication::translate("MainWindow", "20", nullptr));
         vert_out->setText(QCoreApplication::translate("MainWindow", "0", nullptr));
@@ -1689,6 +1698,7 @@ public:
         label_step->setText(QCoreApplication::translate("MainWindow", "Step (\302\260/s)", nullptr));
         zero_b->setText(QCoreApplication::translate("MainWindow", "ZERO", nullptr));
         menuLPS_Control->setTitle(QCoreApplication::translate("MainWindow", "LPS Control", nullptr));
+        menuSettings->setTitle(QCoreApplication::translate("MainWindow", "Settings", nullptr));
     } // retranslateUi
 
 };

@@ -253,6 +253,10 @@ private:
     int roiSize = 30;
     QPoint lastRoiCenter = QPoint(-1, -1);
 
+    // Screen crosshair position (normalized coordinates)
+    double m_crosshairX = 0.5;
+    double m_crosshairY = 0.5;
+
     void displayFrame(const QImage &image);
     void onModeSelected(int id);
 
